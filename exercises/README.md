@@ -33,7 +33,7 @@ Useful flags: `-v` lists every test with pass/fail, `-x` stops at the first fail
 | Phase | Folder | You build |
 |---|---|---|
 | 1 | [`phase1_bigram/`](phase1_bigram/README.md) | Tokenizer, `get_batch`, the bigram model (counting and neural), the training loop, generation |
-| 2 | `phase2_rnn/` *(coming)* | An RNN cell, the unrolled RNN, an RNN language model |
+| 2 | [`phase2_rnn/`](phase2_rnn/README.md) | An RNN from raw tensors, an RNN language model, gradient measurement, gradient clipping |
 
 ## For maintainers
 

@@ -11,7 +11,7 @@ Build every important step from the simplest language model to GPT, **train them
 | Part | Phase | Model / feature | Target |
 |---|---|---|---|
 | 1 | 1 | Bigram | ✅ val loss 2.49 |
-| 1 | 2 | RNN, written by hand, then `nn.RNN` | |
+| 1 | 2 | RNN, written by hand, then `nn.RNN` | ✅ val loss 1.66 |
 | 1 | 3 | LSTM, written by hand, then `nn.LSTM` | |
 | 1 | 4 | LSTM + attention | |
 | 1 | 5 | Transformer (GPT) | |
@@ -29,9 +29,11 @@ src/bsgpt/
 ├── data.py          text download, CharTokenizer, train/val split, get_batch
 ├── models/
 │   ├── __init__.py  MODELS registry + build_model()
-│   └── bigram.py    one file per model (rnn.py, lstm.py, gpt.py, ...)
+│   ├── bigram.py    one file per model
+│   └── rnn.py       (lstm.py, gpt.py, ... to come)
 ├── sampling.py      generate(): the text-generation loop, temperature, top-k
 ├── train.py         one training loop for every model; saves checkpoint + metrics
+├── compare.py       results table from every saved metrics file
 ├── sample.py        CLI: generate text from a checkpoint
 └── utils.py         get_device(), set_seed()
 tests/               unit tests, plus test_docs.py, which runs every doc example
@@ -62,6 +64,8 @@ model.block_size: max context length, or None if unlimited
 ## Training
 
 - **AdamW** for every model (see [PyTorch 06](pytorch/06-loss-functions-and-optimizers.md)).
+- Optional **gradient clipping** (`--grad-clip`), and model settings with `--set key=value`. Models that take a `block_size` get the training block size automatically.
+- `--name` saves a run under its own name, so variants (`rnn`, `rnn-torch`, ...) don't overwrite each other.
 - Loss is reported as an **average over `eval_iters` batches** on both train and validation splits.
 - **Outputs**, both git-ignored under `checkpoints/`:
   - `<model>.pt`: `{model_name, model_config, tokenizer, state_dict}`, everything needed to rebuild the model, used by `sample.py` and later by the server.

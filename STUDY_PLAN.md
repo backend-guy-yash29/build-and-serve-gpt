@@ -49,9 +49,30 @@ See [`exercises/README.md`](exercises/README.md) for how exercises work.
 
 **Checkpoint:** you can explain, in your own words, what `get_batch` returns, what the loss number means, and why the bigram model can't get below 2.48. And you've written all of it yourself.
 
+## Part 1, Phase 2: the RNN
+
+| # | Read | Then do |
+|---|---|---|
+| 18 | [PyTorch 08 · Datasets and DataLoaders](docs/pytorch/08-datasets-and-dataloaders.md) | Exercises 1–2 |
+| 19 | [PyTorch 09 · Embeddings in depth](docs/pytorch/09-embeddings.md) | Exercises 1–3 |
+| 20 | [Concepts 03 · RNNs](docs/dl-concepts/03-recurrent-neural-networks.md), up to "Our Phase 2 model" | Run the examples; exercise 1 |
+| 21 | Concepts 03, from "Our Phase 2 model" to the end | Train it: `uv run python -m bsgpt.train --model rnn --block-size 64 --lr 3e-3 --steps 5000 --grad-clip 1.0` (about 2 minutes), then exercises 2–3 |
+| 22 | [PyTorch 10 · RNN, LSTM and GRU layers](docs/pytorch/10-rnn-lstm-gru-layers.md) | Exercises 1–3 |
+| 23 | [Concepts 04 · BPTT and vanishing gradients](docs/dl-concepts/04-bptt-and-vanishing-gradients.md) | Exercises 1 and 3; run `uv run python -m bsgpt.compare` |
+
+### Phase 2 exercises
+
+| # | Do | Check |
+|---|---|---|
+| 24 | [Exercise 1](exercises/phase2_rnn/README.md), steps 1–2 (`rnn_step`, `rnn_unroll`) | `uv run pytest exercises/phase2_rnn/test_ex1_rnn_from_scratch.py -v -k "step1 or step2"` |
+| 25 | Exercise 1, steps 3–4 (`MyRNN`, `MyRNNLanguageModel`) | all of `test_ex1_*` green |
+| 26 | [Exercise 2](exercises/phase2_rnn/README.md) (gradients by position, clipping) | all of `test_ex2_*` green |
+| 27 | Bonus: train your own RNN on Shakespeare | loss about 1.4–1.6 |
+
+**Checkpoint:** you can draw the unrolled RNN, write its equation from memory, explain why its validation loss (1.66) beats the bigram's (2.49), and explain why it still forgets things from 30 characters ago.
+
 ## Coming next (sessions are added as each phase is built)
 
-- **Phase 2: RNN.** Concepts 03–04, PyTorch 08–10
 - **Phase 3: LSTM.** Concepts 05
 - **Phase 4: LSTM + attention.** Concepts 06, PyTorch 11
 - **Phase 5: GPT.** Concepts 07–09

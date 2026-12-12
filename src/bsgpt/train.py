@@ -25,7 +25,7 @@ from pathlib import Path
 import torch
 
 from bsgpt.data import CharTokenizer, get_batch, load_tiny_shakespeare, train_val_split
-from bsgpt.models import MODELS, build_model
+from bsgpt.models import MODELS, accepts, build_model
 from bsgpt.sampling import generate
 from bsgpt.utils import get_device, set_seed
 
@@ -60,10 +60,16 @@ def train(
     data_dir: str = "data",
     text: str | None = None,
     model_config: dict | None = None,
+    grad_clip: float | None = None,
+    run_name: str | None = None,
 ) -> dict:
     set_seed(seed)
     dev = get_device(device)
-    model_config = model_config or {}
+    run_name = run_name or model_name
+    model_config = dict(model_config or {})
+    # Models with a context limit (RNN, GPT, ...) should use the same block size as training.
+    if accepts(model_name, "block_size"):
+        model_config.setdefault("block_size", block_size)
 
     # 1. Data: text -> integers -> one long tensor -> train / validation parts.
     text = text if text is not None else load_tiny_shakespeare(data_dir)
@@ -75,7 +81,7 @@ def train(
     # 2. Model and optimizer.
     model = build_model(model_name, tokenizer.vocab_size, **model_config).to(dev)
     n_params = sum(p.numel() for p in model.parameters())
-    print(f"Model {model_name!r} with {n_params:,} parameters")
+    print(f"Model {model_name!r} with {n_params:,} parameters, settings {model_config}")
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr)
 
     # 3. The training loop.
@@ -95,12 +101,17 @@ def train(
         _, loss = model(x, y)  # forward
         optimizer.zero_grad(set_to_none=True)  # forget the gradients from the previous step
         loss.backward()  # backward: compute new gradients
+        if grad_clip is not None:
+            # Cap the size of the gradients so one bad step can't blow up the weights.
+            # Recurrent models need this: see docs/dl-concepts/04.
+            torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
         optimizer.step()  # update the weights
 
     seconds = time.time() - started
 
     # 4. A sample, so you can see (and read!) what the model learned.
-    start = torch.tensor([tokenizer.encode("\n")], device=dev)
+    first = "\n" if "\n" in tokenizer.stoi else text[0]  # start from a newline if there is one
+    start = torch.tensor([tokenizer.encode(first)], device=dev)
     sample = tokenizer.decode(generate(model, start, max_new_tokens=300)[0].tolist())
     print("\n--- sample ---\n" + sample + "\n--------------")
 
@@ -114,24 +125,40 @@ def train(
             "tokenizer": tokenizer.to_json(),
             "state_dict": model.state_dict(),
         },
-        out / f"{model_name}.pt",
+        out / f"{run_name}.pt",
     )
     metrics = {
+        "run": run_name,
         "model": model_name,
+        "model_config": model_config,
         "parameters": n_params,
         "steps": steps,
         "batch_size": batch_size,
         "block_size": block_size,
         "lr": lr,
+        "grad_clip": grad_clip,
         "seconds": round(seconds, 1),
         "final_train_loss": history[-1]["train"],
         "final_val_loss": history[-1]["val"],
         "history": history,
         "sample": sample,
     }
-    (out / f"{model_name}.metrics.json").write_text(json.dumps(metrics, indent=2))
-    print(f"Saved {out / (model_name + '.pt')} in {seconds:.0f}s")
+    (out / f"{run_name}.metrics.json").write_text(json.dumps(metrics, indent=2))
+    print(f"Saved {out / (run_name + '.pt')} in {seconds:.0f}s")
     return metrics
+
+
+def parse_setting(text: str) -> tuple[str, object]:
+    """Turn "hidden_size=256" into ("hidden_size", 256). Numbers become int or float."""
+    if "=" not in text:
+        raise argparse.ArgumentTypeError(f"expected key=value, got {text!r}")
+    key, value = text.split("=", 1)
+    for convert in (int, float):
+        try:
+            return key, convert(value)
+        except ValueError:
+            pass
+    return key, value
 
 
 def main() -> None:
@@ -146,6 +173,17 @@ def main() -> None:
     p.add_argument("--device", default="auto", help="auto, cpu, cuda or mps")
     p.add_argument("--seed", type=int, default=1337)
     p.add_argument("--out-dir", default="checkpoints")
+    p.add_argument("--grad-clip", type=float, default=None, help="max gradient norm, e.g. 1.0")
+    p.add_argument("--name", default=None, help="name for the saved files (default: the model)")
+    p.add_argument(
+        "--set",
+        dest="settings",
+        type=parse_setting,
+        action="append",
+        default=[],
+        metavar="KEY=VALUE",
+        help="a model setting, e.g. --set hidden_size=256 --set impl=torch",
+    )
     a = p.parse_args()
     train(
         model_name=a.model,
@@ -158,6 +196,9 @@ def main() -> None:
         device=a.device,
         seed=a.seed,
         out_dir=a.out_dir,
+        model_config=dict(a.settings),
+        grad_clip=a.grad_clip,
+        run_name=a.name,
     )
 
 

@@ -6,8 +6,8 @@ How language models work, one architecture at a time. Each doc goes with a phase
 |---|---|---|---|
 | 01 | [What is a language model?](01-what-is-a-language-model.md) | 1 | ✅ |
 | 02 | [The bigram model](02-the-bigram-model.md) | 1 | ✅ |
-| 03 | Recurrent neural networks (RNN) | 2 | Coming |
-| 04 | Backpropagation through time and vanishing gradients | 2 | Coming |
+| 03 | [Recurrent neural networks (RNN)](03-recurrent-neural-networks.md) | 2 | ✅ |
+| 04 | [Backpropagation through time and vanishing gradients](04-bptt-and-vanishing-gradients.md) | 2 | ✅ |
 | 05 | LSTM and GRU: memory with gates | 3 | Coming |
 | 06 | Attention: looking back at everything | 4 | Coming |
 | 07 | Self-attention and multi-head attention | 5 | Coming |
