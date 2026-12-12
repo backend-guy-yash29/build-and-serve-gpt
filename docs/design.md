@@ -37,6 +37,8 @@ src/bsgpt/
 ├── sample.py        CLI: generate text from a checkpoint
 └── utils.py         get_device(), set_seed()
 tests/               unit tests, plus test_docs.py, which runs every doc example
+exercises/           build-it-yourself versions of each phase, with tests and solutions
+scripts/             show_doc_outputs.py (real doc outputs), check_links.py
 docs/                the beginner docs
 ```
 

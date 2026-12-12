@@ -76,4 +76,14 @@ src/bsgpt/
 tests/             unit tests + a test that runs every docs example
 exercises/         build-it-yourself versions of each phase, with tests
 docs/              beginner docs
+scripts/           doc-output and link checkers
 ```
+
+## Working on this repo with Claude Code
+
+[`CLAUDE.md`](CLAUDE.md) holds the plan, the rules and the step-by-step "definition of done" for each phase, so Claude Code builds every phase the same way. Two commands are included:
+
+| Command | What it does |
+|---|---|
+| `/next-phase` | Builds the next phase: model, tests, real training results, docs, exercises and study-plan sessions, on its own branch |
+| `/study 24` | Tutor mode for a study session or exercise: hints and explanations, never the solution unless you ask |
