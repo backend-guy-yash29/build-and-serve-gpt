@@ -55,6 +55,10 @@ uv run --group dev pytest                       # tests, including every docs ex
 
 New to all this? Follow [`STUDY_PLAN.md`](STUDY_PLAN.md): 40-minute sessions, in order.
 
+## Exercises
+
+Each phase has an [`exercises/`](exercises/README.md) folder where you write the key parts yourself (tokenizer, training loop, RNN cell, attention, ...), and tests tell you when they're right.
+
 ## Project layout
 
 ```text
@@ -65,5 +69,6 @@ src/bsgpt/
 ├── train.py       one training loop for every model
 └── sample.py      generate text from a saved checkpoint
 tests/             unit tests + a test that runs every docs example
+exercises/         build-it-yourself versions of each phase, with tests
 docs/              beginner docs
 ```
