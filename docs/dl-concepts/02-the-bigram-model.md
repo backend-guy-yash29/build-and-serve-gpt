@@ -204,4 +204,4 @@ That's Phase 2.
 - [`src/bsgpt/models/bigram.py`](../../src/bsgpt/models/bigram.py): the model (one `nn.Embedding(vocab_size, vocab_size)` plus cross-entropy).
 - `checkpoints/bigram.metrics.json`: created when you train it, holding the loss history for the comparison chart at the end of Part 1.
 
-**Next:** 03 · Recurrent neural networks *(coming with Phase 2)*
+**Next:** [03 · Recurrent neural networks](03-recurrent-neural-networks.md)

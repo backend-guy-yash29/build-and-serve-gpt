@@ -232,4 +232,4 @@ Questions:
 
 - [`train.py`](../../src/bsgpt/train.py): the loop on this page, for every model from bigram to GPT. Later phases only change the model and the settings, not the loop.
 
-**Next:** 08 · Datasets and DataLoaders *(coming with Phase 2)*
+**Next:** [08 · Datasets and DataLoaders](08-datasets-and-dataloaders.md)
